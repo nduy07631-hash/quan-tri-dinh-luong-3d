@@ -1,0 +1,130 @@
+:root {
+  /* Color System: Organic Logic */
+  --bg-emerald-deep: #0B1D1B;
+  --bg-emerald-mid: #122B28;
+  --bg-emerald-card: rgba(18, 43, 40, 0.78);
+  --text-ivory: #F8F6F0;
+  --text-ivory-muted: rgba(248, 246, 240, 0.82);
+
+  --bg-cream: #F6F3EB;
+  --bg-cream-card: #FFFFFF;
+  --text-charcoal: #141E1C;
+  --text-charcoal-muted: #2F423E;
+
+  --accent-amber: #D9A441;
+  --accent-amber-glow: rgba(217, 164, 65, 0.35);
+  --accent-teal: #2DD4BF;
+  --accent-teal-glow: rgba(45, 212, 191, 0.28);
+  --accent-warn: #F59E0B;
+
+  /* Fonts */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Dynamic projector font scale controlled by A- / A+ */
+  --font-scale: 1;
+
+  /* Mandatory Projector Typography Scale (Min 24px Body, Min 42px H1, Min 18px Caption) */
+  --fs-h1: calc(clamp(42px, 4.2vw, 68px) * var(--font-scale));
+  --fs-h2: calc(clamp(28px, 2.4vw, 38px) * var(--font-scale));
+  --fs-body: max(24px, calc(clamp(24px, 2vw, 32px) * var(--font-scale)));
+  --fs-modal: max(22px, calc(clamp(22px, 1.8vw, 28px) * var(--font-scale)));
+  --fs-node: max(20px, calc(clamp(20px, 1.55vw, 24px) * var(--font-scale)));
+  --fs-caption: max(18px, calc(clamp(18px, 1.25vw, 21px) * var(--font-scale)));
+
+  /* Radii & Shadows */
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --shadow-glass: 0 20px 50px rgba(0, 0, 0, 0.45);
+  --shadow-light: 0 14px 36px rgba(11, 29, 27, 0.09);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--bg-emerald-deep);
+  color: var(--text-ivory);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.icon-sm {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.icon-md {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.icon-lg {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+/* Decorative corner brackets */
+.frame-corners {
+  position: fixed;
+  inset: 14px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.frame-corners .corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-color: rgba(217, 164, 65, 0.45);
+  border-style: solid;
+}
+
+.frame-corners .tl {
+  top: 0;
+  left: 0;
+  border-width: 2px 0 0 2px;
+}
+.frame-corners .tr {
+  top: 0;
+  right: 0;
+  border-width: 2px 2px 0 0;
+}
+.frame-corners .bl {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 2px 2px;
+}
+.frame-corners .br {
+  bottom: 0;
+  right: 0;
+  border-width: 0 2px 2px 0;
+}

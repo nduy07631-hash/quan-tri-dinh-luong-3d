@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <defs>
+    <linearGradient id="bgCB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#122B28"/>
+      <stop offset="100%" stop-color="#0B1D1B"/>
+    </linearGradient>
+    <linearGradient id="barGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="600" fill="url(#bgCB)"/>
+  <!-- Chart Axis -->
+  <line x1="100" y1="470" x2="820" y2="470" stroke="#F8F6F0" stroke-opacity="0.4" stroke-width="2"/>
+  <line x1="100" y1="130" x2="100" y2="470" stroke="#F8F6F0" stroke-opacity="0.4" stroke-width="2"/>
+  <!-- Customer Arrival Bars (Hourly Demand) -->
+  <rect x="135" y="340" width="60" height="130" rx="8" fill="url(#barGrad)"/>
+  <rect x="220" y="260" width="60" height="210" rx="8" fill="url(#barGrad)"/>
+  <rect x="305" y="185" width="60" height="285" rx="8" fill="#D9A441"/>
+  <rect x="390" y="160" width="60" height="310" rx="8" fill="#D9A441"/>
+  <rect x="475" y="230" width="60" height="240" rx="8" fill="url(#barGrad)"/>
+  <rect x="560" y="295" width="60" height="175" rx="8" fill="url(#barGrad)"/>
+  <rect x="645" y="205" width="60" height="265" rx="8" fill="#D9A441"/>
+  <rect x="730" y="330" width="60" height="140" rx="8" fill="url(#barGrad)"/>
+  <!-- Optimal Teller Staffing Curve -->
+  <path d="M165,330 L250,250 L335,175 L420,150 L505,220 L590,285 L675,195 L760,320" fill="none" stroke="#F8F6F0" stroke-width="4" stroke-dasharray="8 6"/>
+  <circle cx="335" cy="175" r="8" fill="#F8F6F0"/>
+  <circle cx="420" cy="150" r="8" fill="#F8F6F0"/>
+  <circle cx="675" cy="195" r="8" fill="#F8F6F0"/>
+  <!-- Time labels -->
+  <g fill="#F8F6F0" font-family="monospace" font-size="18" text-anchor="middle">
+    <text x="165" y="505">09h</text>
+    <text x="250" y="505">10h</text>
+    <text x="335" y="505">11h</text>
+    <text x="420" y="505">12h</text>
+    <text x="505" y="505">13h</text>
+    <text x="590" y="505">14h</text>
+    <text x="675" y="505">15h</text>
+    <text x="760" y="505">16h</text>
+  </g>
+  <rect x="44" y="34" width="440" height="72" rx="12" fill="#0B1D1B" fill-opacity="0.88" stroke="#2DD4BF" stroke-width="1.5"/>
+  <text x="66" y="65" fill="#2DD4BF" font-family="monospace" font-size="20" font-weight="bold">CITIZENS BANK · QUEUING</text>
+  <text x="66" y="93" fill="#F8F6F0" font-family="sans-serif" font-size="18">Dự báo lưu lượng &amp; phân bổ giao dịch viên</text>
+</svg>

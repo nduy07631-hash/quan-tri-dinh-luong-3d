@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trường Phái Quản Trị Định Lượng — Cây Tri Thức 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./src/styles/tokens.css" />
+  <link rel="stylesheet" href="./src/styles/tree.css" />
+  <link rel="stylesheet" href="./src/styles/slides.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- LAYER 1: 3D INTERACTIVE TREE HUB -->
+  <div id="tree-hub" class="tree-hub" aria-label="Cây Tri Thức 3D">
+    <canvas id="tree-canvas"></canvas>
+
+    <!-- Subtle decorative architectural corner marks (inspired by editorial slide frames) -->
+    <div class="frame-corners" aria-hidden="true">
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+    </div>
+
+    <!-- Top-left chapter badge -->
+    <header class="tree-topbar">
+      <div class="chapter-pill">
+        <i data-lucide="git-branch" class="icon-md"></i>
+        <span>CHƯƠNG 2 · LỊCH SỬ LÝ THUYẾT QUẢN TRỊ</span>
+      </div>
+      <div class="tree-topbar-actions">
+        <button id="btn-toggle-intro" class="btn-glass-sm" type="button" title="Hiện / Ẩn giới thiệu">
+          <i data-lucide="sparkles" class="icon-sm"></i>
+          <span>Giới thiệu</span>
+        </button>
+        <button id="btn-start-linear" class="btn-amber-sm" type="button">
+          <span>Trình chiếu từ đầu</span>
+          <i data-lucide="play" class="icon-sm"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Intro Overlay at Root of Tree -->
+    <section id="intro-overlay" class="intro-overlay">
+      <div class="intro-badge">
+        <span class="dot-pulse"></span>
+        <span>NỀN TẢNG CỔ ĐIỂN &amp; HÀNH VI → ĐỊNH LƯỢNG</span>
+      </div>
+      <h1 class="intro-title">
+        LỊCH SỬ LÝ THUYẾT<br />
+        <span class="accent-italic">QUẢN TRỊ</span>
+      </h1>
+      <p class="intro-subtitle">Trọng tâm: Trường phái Quản trị Định lượng</p>
+      <p class="intro-lead">
+        Từ Kim tự tháp Ai Cập (3000 TCN) → Cổ điển → Hành vi → Kỷ nguyên ra quyết định bằng
+        <strong>Toán học &amp; Dữ liệu</strong>.
+      </p>
+      <div class="intro-actions">
+        <button id="btn-explore-tree" class="btn-cta-hero" type="button">
+          <span>Khám phá Cây Tri Thức</span>
+          <i data-lucide="arrow-right" class="icon-md"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- 5 Projected 3D Glassmorphism Branch Nodes -->
+    <div id="branch-nodes-layer" class="branch-nodes-layer" aria-label="5 nhánh nội dung trọng tâm"></div>
+
+    <!-- Bottom hint on 3D Hub -->
+    <footer class="tree-hint">
+      <i data-lucide="mouse-pointer-click" class="icon-sm"></i>
+      <span>Di chuột để xoay góc nhìn · Bấm vào 1 trong 5 nhánh để mở Slide chi tiết</span>
+    </footer>
+  </div>
+
+  <!-- LAYER 2: FULLSCREEN PRESENTATION SLIDES (100vw x 100vh) -->
+  <main id="slide-stage" class="slide-stage hidden" aria-hidden="true">
+    <!-- Top Control Bar -->
+    <nav class="slide-topbar" aria-label="Điều hướng thuyết trình">
+      <div class="slide-topbar-left">
+        <button id="btn-back-tree" class="btn-back-tree" type="button">
+          <i data-lucide="arrow-left" class="icon-sm"></i>
+          <span>Quay lại Cây 3D</span>
+        </button>
+        <div id="slide-branch-badge" class="slide-branch-badge">NHÁNH 1 · CỘI NGUỒN</div>
+      </div>
+
+      <div class="slide-topbar-right">
+        <div class="slide-nav-arrows">
+          <button id="btn-prev-slide" class="btn-nav-circle" type="button" aria-label="Slide trước (←)">
+            <i data-lucide="chevron-left" class="icon-md"></i>
+          </button>
+          <button id="btn-next-slide" class="btn-nav-circle" type="button" aria-label="Slide tiếp theo (→)">
+            <i data-lucide="chevron-right" class="icon-md"></i>
+          </button>
+        </div>
+        <div class="font-controls" role="group" aria-label="Cỡ chữ máy chiếu">
+          <button id="btn-font-dec" class="btn-font" type="button" title="Giảm cỡ chữ">A-</button>
+          <span id="font-scale-label" class="font-scale-label">100%</span>
+          <button id="btn-font-inc" class="btn-font" type="button" title="Tăng cỡ chữ">A+</button>
+        </div>
+        <div id="slide-counter" class="slide-counter">01 / 15</div>
+      </div>
+    </nav>
+
+    <!-- Active Slide Container -->
+    <section id="slide-viewport" class="slide-viewport"></section>
+
+    <!-- Right-side Vertical Dot Navigation -->
+    <aside id="slide-dots-rail" class="slide-dots-rail" aria-label="Danh sách 15 slide"></aside>
+  </main>
+
+  <!-- UNIVERSAL MODAL / POPUP (Case Study, Deep Info, Lightbox) -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="modal-card" class="modal-card">
+      <button id="btn-close-modal" class="btn-close-modal" type="button" aria-label="Đóng hộp thoại">
+        <i data-lucide="x" class="icon-md"></i>
+      </button>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="./vendor/gsap.min.js"></script>
+  <script src="./vendor/lucide.min.js"></script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

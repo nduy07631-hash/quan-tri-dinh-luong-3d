@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  <defs>
+    <linearGradient id="bgGU" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#091615"/>
+      <stop offset="100%" stop-color="#143530"/>
+    </linearGradient>
+    <radialGradient id="surge" cx="55%" cy="50%" r="35%">
+      <stop offset="0%" stop-color="#D9A441" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#D9A441" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="600" fill="url(#bgGU)"/>
+  <!-- Urban Network Grid -->
+  <g stroke="#2DD4BF" stroke-opacity="0.18" stroke-width="1.5">
+    <path d="M50 150 L850 100 M50 300 L850 280 M50 450 L850 490"/>
+    <path d="M200 50 L160 550 M450 50 L490 550 M700 50 L670 550"/>
+  </g>
+  <!-- Demand Heatmap -->
+  <circle cx="500" cy="300" r="190" fill="url(#surge)"/>
+  <!-- Matching Arcs Driver -> Rider -->
+  <path d="M260,390 Q380,240 490,290" fill="none" stroke="#2DD4BF" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M680,190 Q580,210 510,285" fill="none" stroke="#D9A441" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M350,150 Q450,190 495,275" fill="none" stroke="#2DD4BF" stroke-width="3" stroke-dasharray="6 6"/>
+  <!-- Driver & Rider Nodes -->
+  <circle cx="260" cy="390" r="16" fill="#2DD4BF" stroke="#0B1D1B" stroke-width="4"/>
+  <circle cx="680" cy="190" r="16" fill="#D9A441" stroke="#0B1D1B" stroke-width="4"/>
+  <circle cx="350" cy="150" r="13" fill="#2DD4BF" stroke="#0B1D1B" stroke-width="3"/>
+  <circle cx="500" cy="290" r="22" fill="#F8F6F0" stroke="#D9A441" stroke-width="5"/>
+  <!-- Surge Pricing Multiplier Badge -->
+  <rect x="545" y="250" width="175" height="58" rx="14" fill="#0B1D1B" fill-opacity="0.92" stroke="#D9A441" stroke-width="2"/>
+  <text x="632" y="287" text-anchor="middle" fill="#D9A441" font-family="monospace" font-size="24" font-weight="bold">1.4x SURGE</text>
+  <!-- Title Card -->
+  <rect x="44" y="34" width="440" height="72" rx="12" fill="#0B1D1B" fill-opacity="0.88" stroke="#D9A441" stroke-width="1.5"/>
+  <text x="66" y="65" fill="#D9A441" font-family="monospace" font-size="20" font-weight="bold">GRAB / UBER · REAL-TIME</text>
+  <text x="66" y="93" fill="#F8F6F0" font-family="sans-serif" font-size="18">Ghép chuyến &amp; định giá động theo cầu</text>
+</svg>

@@ -1,0 +1,160 @@
+import { renderSlideContent } from './SlideRenderers.js';
+
+/**
+ * SlideManager: Manages fullscreen 15-slide navigation, themes,
+ * dot rail, keyboard shortcuts (ArrowLeft/ArrowRight/Escape),
+ * A-/A+ projector font scaling, and universal popup modal.
+ */
+export class SlideManager {
+  constructor({ slides, branches, onBackToTree }) {
+    this.slides = slides;
+    this.branches = branches;
+    this.onBackToTree = onBackToTree;
+
+    this.stageEl = document.getElementById('slide-stage');
+    this.viewportEl = document.getElementById('slide-viewport');
+    this.branchBadgeEl = document.getElementById('slide-branch-badge');
+    this.counterEl = document.getElementById('slide-counter');
+    this.dotsRailEl = document.getElementById('slide-dots-rail');
+
+    this.modalBackdrop = document.getElementById('modal-backdrop');
+    this.modalBody = document.getElementById('modal-body');
+
+    this.currentIndex = 0;
+    this.isOpen = false;
+    this.fontScale = 1.0;
+
+    this._buildDotsRail();
+    this._bindControls();
+  }
+
+  _buildDotsRail() {
+    this.dotsRailEl.innerHTML = '';
+    this.dotBtns = this.slides.map((s, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'slide-dot-btn';
+      btn.title = `Slide ${s.id}`;
+      btn.ariaLabel = `Chuyển đến Slide ${s.id}`;
+      btn.addEventListener('click', () => this.goToSlide(idx));
+      this.dotsRailEl.appendChild(btn);
+      return btn;
+    });
+  }
+
+  _bindControls() {
+    document.getElementById('btn-back-tree').addEventListener('click', () => this.closeToTree());
+    document.getElementById('btn-prev-slide').addEventListener('click', () => this.prev());
+    document.getElementById('btn-next-slide').addEventListener('click', () => this.next());
+
+    document.getElementById('btn-font-dec').addEventListener('click', () => this._adjustFontScale(-0.08));
+    document.getElementById('btn-font-inc').addEventListener('click', () => this._adjustFontScale(0.08));
+
+    document.getElementById('btn-close-modal').addEventListener('click', () => this.closeModal());
+    this.modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === this.modalBackdrop) this.closeModal();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!this.isOpen) return;
+      if (!this.modalBackdrop.classList.contains('hidden')) {
+        if (e.key === 'Escape') this.closeModal();
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        this.next();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        this.prev();
+      } else if (e.key === 'Escape') {
+        this.closeToTree();
+      }
+    });
+  }
+
+  _adjustFontScale(delta) {
+    this.fontScale = Math.min(1.24, Math.max(0.92, Number((this.fontScale + delta).toFixed(2))));
+    document.documentElement.style.setProperty('--font-scale', String(this.fontScale));
+    document.getElementById('font-scale-label').textContent = `${Math.round(this.fontScale * 100)}%`;
+  }
+
+  openAtBranch(branchIndex) {
+    const branch = this.branches[branchIndex];
+    this.openAtSlide(branch.slideStart);
+  }
+
+  openAtSlide(slideIndex) {
+    this.isOpen = true;
+    this.stageEl.classList.remove('hidden');
+    this.stageEl.setAttribute('aria-hidden', 'false');
+    this.goToSlide(slideIndex);
+    window.gsap.fromTo(this.stageEl, { opacity: 0 }, { opacity: 1, duration: 0.38, ease: 'power2.out' });
+  }
+
+  closeToTree() {
+    this.closeModal();
+    this.isOpen = false;
+    window.gsap.to(this.stageEl, {
+      opacity: 0,
+      duration: 0.3,
+      ease: 'power2.in',
+      onComplete: () => {
+        this.stageEl.classList.add('hidden');
+        this.stageEl.setAttribute('aria-hidden', 'true');
+        this.onBackToTree();
+      }
+    });
+  }
+
+  goToSlide(index) {
+    this.closeModal();
+    const clamped = Math.max(0, Math.min(this.slides.length - 1, index));
+    this.currentIndex = clamped;
+    const slide = this.slides[clamped];
+    const branch = this.branches[slide.branchId];
+
+    // Toggle dark/light alternating theme
+    this.stageEl.classList.toggle('theme-dark', slide.theme === 'dark');
+    this.stageEl.classList.toggle('theme-light', slide.theme === 'light');
+
+    this.branchBadgeEl.textContent = `NHÁNH ${branch.num} · ${branch.shortTitle.toUpperCase()}`;
+    this.counterEl.textContent = `${String(clamped + 1).padStart(2, '0')} / ${this.slides.length}`;
+
+    this.dotBtns.forEach((d, i) => d.classList.toggle('is-active', i === clamped));
+
+    renderSlideContent(slide, this.viewportEl, {
+      openModal: (html) => this.openModal(html),
+      backToTree: () => this.closeToTree(),
+      goToSlide: (idx) => this.goToSlide(idx)
+    });
+  }
+
+  next() {
+    if (this.currentIndex < this.slides.length - 1) {
+      this.goToSlide(this.currentIndex + 1);
+    }
+  }
+
+  prev() {
+    if (this.currentIndex > 0) {
+      this.goToSlide(this.currentIndex - 1);
+    }
+  }
+
+  openModal(html) {
+    this.modalBody.innerHTML = html;
+    this.modalBackdrop.classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+    window.gsap.fromTo(
+      document.getElementById('modal-card'),
+      { opacity: 0, scale: 0.94, y: 12 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.28, ease: 'power3.out' }
+    );
+  }
+
+  closeModal() {
+    this.modalBackdrop.classList.add('hidden');
+    this.modalBody.innerHTML = '';
+  }
+}
