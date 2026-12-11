@@ -76,14 +76,28 @@
 }
 
 .pill-tab {
-  padding: 8px 14px;
+  padding: 7px 11px;
   border-radius: 999px;
   font-size: 18px;
   font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--text-slate-light);
   white-space: nowrap;
-  transition: background 0.22s ease, color 0.22s ease, transform 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.2s ease;
+}
+
+.pill-wireframe-btn {
+  border: 1px dashed rgba(242, 123, 53, 0.55);
+  color: var(--accent-orange);
+}
+
+.pill-wireframe-btn.is-wireframe {
+  background: var(--accent-vermilion);
+  border-color: #E2E8F0;
+  color: #FFFFFF;
 }
 
 .pill-tab:hover {
@@ -284,6 +298,24 @@
 .sylva-card:hover,
 .sylva-card.is-hovered {
   box-shadow: 0 30px 70px rgba(0, 0, 0, 0.58), 0 0 0 2px var(--accent-vermilion);
+}
+
+.sylva-card.is-visited {
+  border: 2.5px dashed var(--accent-vermilion);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 28px rgba(224, 79, 38, 0.28);
+}
+
+.sylva-card-visited-dot {
+  display: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent-vermilion);
+  box-shadow: 0 0 10px rgba(224, 79, 38, 0.75);
+}
+
+.sylva-card.is-visited .sylva-card-visited-dot {
+  display: inline-block;
 }
 
 .sylva-card-head {

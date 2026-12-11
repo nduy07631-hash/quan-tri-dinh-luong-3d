@@ -1,21 +1,20 @@
 import * as THREE from 'three';
 
 /**
- * Sylva-style 3D Living Branch Hub:
- * - Diagonal gnarled ancient bough sweeping bottom-left -> upper-right
- * - Procedural bark CanvasTexture + bumpMap
- * - High-detail procedural alpha-mapped red-orange blossom & leaf clusters (InstancedMesh)
- * - Synchronized 2D foreground canvas overlay so foreground blossoms overlap white card edges
- * - Smooth Hero View (2 preview cards) <-> Overview 5 Branches (5 staggered cards) + Fly-in
+ * Sylva-style 3D Living Branch Hub (with Module A Upgrades):
+ * 1. Organic <-> Wireframe/Data 1.4s sweep scan (Key W / Pill button) using clippingPlanes
+ * 2. Progress blooming (visitedBranches): unvisited (~65% vibrance) vs visited (100% bloom + card badge)
+ * 3. Chapter-reactive dynamic lighting & Branch 4 particle constellation network
  */
 export class LivingBranchScene {
-  constructor({ canvas, fgCanvas, cardsContainer, branches, onSelectBranch }) {
+  constructor({ canvas, fgCanvas, cardsContainer, branches, onSelectBranch, onWireframeChange }) {
     this.canvas = canvas;
     this.fgCanvas = fgCanvas;
     this.fgCtx = fgCanvas.getContext('2d');
     this.cardsContainer = cardsContainer;
     this.branches = branches;
     this.onSelectBranch = onSelectBranch;
+    this.onWireframeChange = onWireframeChange;
 
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.FogExp2(0x1b2026, 0.026);
@@ -41,14 +40,28 @@ export class LivingBranchScene {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
+    this.renderer.localClippingEnabled = true;
 
     this._resizeFgCanvas();
 
     this.pointer = { x: 0, y: 0 };
     this.hoveredBranch = -1;
+    this.activeLightingBranch = -1;
     this.overviewMode = false;
     this.isAnimatingCamera = false;
     this.isPaused = false;
+
+    // Module A State 1: Organic <-> Wireframe Clipping Scan
+    this.isWireframeMode = false;
+    this.scanX = -10.5;
+    this.organicClipPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), -this.scanX);
+    this.wireClipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), this.scanX);
+
+    // Module A State 2: Progress blooming
+    this.visitedBranches = new Set();
+
+    // Module A State 3: Constellation opacity
+    this.constellationState = { opacity: 0 };
 
     this.branchAnchors = [];
     this.branchMaterials = [];
@@ -61,7 +74,8 @@ export class LivingBranchScene {
     this._initLights();
     this.blossomSprite = this._createBlossomCanvas();
     this._buildDiagonalBranchTree();
-    this._buildAmbientParticles();
+    this._buildScanBeam();
+    this._buildAmbientParticlesAndConstellation();
     this._buildForegroundOverlapBlossoms();
     this._createBranchCardsUI();
     this._bindEvents();
@@ -78,20 +92,20 @@ export class LivingBranchScene {
   }
 
   _initLights() {
-    const hemi = new THREE.HemisphereLight(0x94a3b8, 0x2a140f, 1.05);
-    this.scene.add(hemi);
+    this.hemiLight = new THREE.HemisphereLight(0x94a3b8, 0x2a140f, 1.05);
+    this.scene.add(this.hemiLight);
 
-    const warmRim = new THREE.DirectionalLight(0xffb380, 2.25);
-    warmRim.position.set(6, 9, 6);
-    this.scene.add(warmRim);
+    this.warmRimLight = new THREE.DirectionalLight(0xffb380, 2.25);
+    this.warmRimLight.position.set(6, 9, 6);
+    this.scene.add(this.warmRimLight);
 
-    const coolFill = new THREE.DirectionalLight(0x7c8ea3, 0.9);
-    coolFill.position.set(-7, -3, 5);
-    this.scene.add(coolFill);
+    this.coolFillLight = new THREE.DirectionalLight(0x7c8ea3, 0.9);
+    this.coolFillLight.position.set(-7, -3, 5);
+    this.scene.add(this.coolFillLight);
 
-    const emberGlow = new THREE.PointLight(0xe04f26, 2.4, 16);
-    emberGlow.position.set(1.2, -1.8, 3.6);
-    this.scene.add(emberGlow);
+    this.chapterGlowLight = new THREE.PointLight(0xe04f26, 2.2, 18);
+    this.chapterGlowLight.position.set(1.0, -1.2, 3.6);
+    this.scene.add(this.chapterGlowLight);
   }
 
   _createBarkTextures() {
@@ -106,13 +120,11 @@ export class LivingBranchScene {
     bumpCanvas.height = size;
     const bctx = bumpCanvas.getContext('2d');
 
-    // Deep dark brown bark gradient
     cctx.fillStyle = '#2A1F18';
     cctx.fillRect(0, 0, size, size);
     bctx.fillStyle = '#808080';
     bctx.fillRect(0, 0, size, size);
 
-    // Longitudinal bark ridges & fissures
     for (let i = 0; i < 240; i++) {
       const x = Math.random() * size;
       const y = Math.random() * size;
@@ -126,7 +138,6 @@ export class LivingBranchScene {
       bctx.fillRect(x, y, w, h);
     }
 
-    // Subtle grey moss / lichen flecks
     for (let i = 0; i < 55; i++) {
       const x = Math.random() * size;
       const y = Math.random() * size;
@@ -162,13 +173,11 @@ export class LivingBranchScene {
 
     ctx.clearRect(0, 0, size, size);
 
-    // Draw organic cluster of layered red-orange blossoms & leaves
     const drawPetalCluster = (ox, oy, scale, palette) => {
       ctx.save();
       ctx.translate(ox, oy);
       ctx.scale(scale, scale);
 
-      // Serrated leaf blades behind flowers
       for (let l = 0; l < 5; l++) {
         ctx.save();
         ctx.rotate((l / 5) * Math.PI * 2 + 0.3);
@@ -181,7 +190,6 @@ export class LivingBranchScene {
         ctx.restore();
       }
 
-      // Layered 5-petal blossoms
       for (let p = 0; p < 5; p++) {
         ctx.save();
         ctx.rotate((p / 5) * Math.PI * 2);
@@ -198,7 +206,6 @@ export class LivingBranchScene {
         ctx.restore();
       }
 
-      // Warm sunlit inner core & stamens
       ctx.fillStyle = '#3B110B';
       ctx.beginPath();
       ctx.arc(0, 0, 14, 0, Math.PI * 2);
@@ -231,7 +238,6 @@ export class LivingBranchScene {
     for (let i = 0; i <= tubularSegments; i++) {
       const t = i / tubularSegments;
       const center = curve.getPointAt(t);
-      // Organic slight gnarly bulge + smooth taper
       const gnarl = 1 + Math.sin(t * Math.PI * 5) * 0.08;
       const radius = THREE.MathUtils.lerp(radiusStart, radiusEnd, Math.pow(t, 0.82)) * gnarl;
       const N = frames.normals[i];
@@ -256,7 +262,9 @@ export class LivingBranchScene {
 
   _buildDiagonalBranchTree() {
     this.treeGroup = new THREE.Group();
+    this.wireframeGroup = new THREE.Group();
     this.scene.add(this.treeGroup);
+    this.scene.add(this.wireframeGroup);
 
     const { map, bumpMap } = this._createBarkTextures();
     const barkMat = new THREE.MeshStandardMaterial({
@@ -264,10 +272,27 @@ export class LivingBranchScene {
       bumpMap,
       bumpScale: 0.14,
       roughness: 0.88,
-      metalness: 0.05
+      metalness: 0.05,
+      clippingPlanes: [this.organicClipPlane]
     });
 
-    // Main gnarled diagonal bough sweeping from bottom-left to upper-right
+    const wireOrangeMat = new THREE.MeshBasicMaterial({
+      color: 0xf27b35,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.72,
+      clippingPlanes: [this.wireClipPlane]
+    });
+
+    const wireSilverMat = new THREE.MeshBasicMaterial({
+      color: 0xe2e8f0,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.38,
+      clippingPlanes: [this.wireClipPlane]
+    });
+
+    // Main gnarled diagonal bough
     const mainCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-8.2, -3.7, -0.8),
       new THREE.Vector3(-4.5, -1.9, 0.15),
@@ -278,8 +303,8 @@ export class LivingBranchScene {
     ]);
     const mainGeo = this._createTaperedTube(mainCurve, 60, 0.68, 0.1, 16);
     this.treeGroup.add(new THREE.Mesh(mainGeo, barkMat));
+    this.wireframeGroup.add(new THREE.Mesh(mainGeo, wireOrangeMat));
 
-    // 5 sub-branches radiating off the diagonal bough (each linked to 1 of 5 chapters)
     const subBranchDefs = [
       {
         pts: [
@@ -289,7 +314,6 @@ export class LivingBranchScene {
         ],
         rStart: 0.24,
         rEnd: 0.04,
-        // Card anchor staggered below-left in overview / lower-right preview in hero
         overviewPos: new THREE.Vector3(-4.2, -1.65, 1.1),
         heroPos: new THREE.Vector3(2.45, -1.55, 1.1)
       },
@@ -338,10 +362,8 @@ export class LivingBranchScene {
         heroPos: new THREE.Vector3(4.35, -1.45, 0.85)
       }
     ];
-
     this.subBranchDefs = subBranchDefs;
 
-    // Fine auxiliary gnarled twigs for organic silhouette
     const extraTwigs = [
       [new THREE.Vector3(-6.2, -2.75, -0.35), new THREE.Vector3(-5.8, -1.2, -0.2), new THREE.Vector3(-6.4, 0.1, 0.1)],
       [new THREE.Vector3(-0.9, -0.2, 0.4), new THREE.Vector3(-0.35, 1.4, 0.15), new THREE.Vector3(0.4, 2.5, -0.2)],
@@ -351,9 +373,10 @@ export class LivingBranchScene {
       const c = new THREE.CatmullRomCurve3(pts);
       const g = this._createTaperedTube(c, 22, 0.13, 0.02, 10);
       this.treeGroup.add(new THREE.Mesh(g, barkMat));
+      this.wireframeGroup.add(new THREE.Mesh(g, wireSilverMat));
     });
 
-    // Blossom Texture & InstancedMesh (crossed planes for lush 3D volume, zero spheres!)
+    // Organic Blossom InstancedMesh
     const blossomTex = new THREE.CanvasTexture(this.blossomSprite);
     blossomTex.colorSpace = THREE.SRGBColorSpace;
 
@@ -362,7 +385,6 @@ export class LivingBranchScene {
     p2.rotateY(Math.PI * 0.48);
     p2.rotateX(0.28);
 
-    // Merge two crossed planes manually into one BufferGeometry for volumetric clusters
     const clusterGeo = new THREE.BufferGeometry();
     const pos1 = p1.attributes.position.array;
     const pos2 = p2.attributes.position.array;
@@ -386,7 +408,8 @@ export class LivingBranchScene {
       roughness: 0.55,
       metalness: 0.04,
       emissive: new THREE.Color(0x591a0f),
-      emissiveIntensity: 0.35
+      emissiveIntensity: 0.32,
+      clippingPlanes: [this.organicClipPlane]
     });
 
     const clusterCount = 320;
@@ -400,6 +423,7 @@ export class LivingBranchScene {
       const bMat = barkMat.clone();
       bMat.emissive = new THREE.Color(0xe04f26);
       bMat.emissiveIntensity = 0.04;
+      bMat.clippingPlanes = [this.organicClipPlane];
       this.branchMaterials.push(bMat);
 
       const curve = new THREE.CatmullRomCurve3(def.pts);
@@ -407,6 +431,9 @@ export class LivingBranchScene {
       const tMesh = new THREE.Mesh(tGeo, bMat);
       tMesh.userData.branchIndex = bIdx;
       this.treeGroup.add(tMesh);
+
+      const wMesh = new THREE.Mesh(tGeo, bIdx % 2 === 0 ? wireOrangeMat : wireSilverMat);
+      this.wireframeGroup.add(wMesh);
 
       const anchor = new THREE.Object3D();
       anchor.position.copy(def.heroPos);
@@ -416,11 +443,16 @@ export class LivingBranchScene {
       return curve;
     });
 
+    // Data lattice points & glowing LineSegments for Wireframe Data Mode
+    const dataNodePositions = new Float32Array(clusterCount * 3);
+    const dataNodeColors = new Float32Array(clusterCount * 3);
+    const cOrange = new THREE.Color(0xf27b35);
+    const cSilver = new THREE.Color(0xe2e8f0);
+
     for (let i = 0; i < clusterCount; i++) {
       let basePoint;
       let branchIndex = -1;
       if (i < 120) {
-        // Along main diagonal bough
         const t = 0.12 + Math.random() * 0.86;
         basePoint = mainCurve.getPointAt(t);
       } else {
@@ -449,13 +481,23 @@ export class LivingBranchScene {
       dummy.updateMatrix();
       this.blossomMesh.setMatrixAt(i, dummy.matrix);
 
-      tint.setHex(tints[i % tints.length]);
+      const baseTintHex = tints[i % tints.length];
+      tint.setHex(baseTintHex);
       this.blossomMesh.setColorAt(i, tint);
+
+      dataNodePositions[i * 3] = bx;
+      dataNodePositions[i * 3 + 1] = by;
+      dataNodePositions[i * 3 + 2] = bz;
+      const dc = i % 3 === 0 ? cSilver : cOrange;
+      dataNodeColors[i * 3] = dc.r;
+      dataNodeColors[i * 3 + 1] = dc.g;
+      dataNodeColors[i * 3 + 2] = dc.b;
 
       this.blossomData.push({
         basePos: new THREE.Vector3(bx, by, bz),
         rot,
         scale,
+        baseTintHex,
         phase: Math.random() * Math.PI * 2,
         branchIndex
       });
@@ -464,10 +506,71 @@ export class LivingBranchScene {
     this.blossomMesh.instanceMatrix.needsUpdate = true;
     if (this.blossomMesh.instanceColor) this.blossomMesh.instanceColor.needsUpdate = true;
     this.treeGroup.add(this.blossomMesh);
+
+    // Build Wireframe Data Points + Data Lattice LineSegments
+    const dataPtsGeo = new THREE.BufferGeometry();
+    dataPtsGeo.setAttribute('position', new THREE.BufferAttribute(dataNodePositions, 3));
+    dataPtsGeo.setAttribute('color', new THREE.BufferAttribute(dataNodeColors, 3));
+    const dataPtsMat = new THREE.PointsMaterial({
+      size: 0.14,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.92,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      clippingPlanes: [this.wireClipPlane]
+    });
+    this.wireframeGroup.add(new THREE.Points(dataPtsGeo, dataPtsMat));
+
+    // Connect nearby data nodes into a shimmering digital mesh
+    const latticeVerts = [];
+    for (let i = 0; i < clusterCount; i++) {
+      let links = 0;
+      for (let j = i + 1; j < clusterCount && links < 2; j++) {
+        const dx = dataNodePositions[i * 3] - dataNodePositions[j * 3];
+        const dy = dataNodePositions[i * 3 + 1] - dataNodePositions[j * 3 + 1];
+        const dz = dataNodePositions[i * 3 + 2] - dataNodePositions[j * 3 + 2];
+        if (dx * dx + dy * dy + dz * dz < 1.15) {
+          latticeVerts.push(
+            dataNodePositions[i * 3],
+            dataNodePositions[i * 3 + 1],
+            dataNodePositions[i * 3 + 2],
+            dataNodePositions[j * 3],
+            dataNodePositions[j * 3 + 1],
+            dataNodePositions[j * 3 + 2]
+          );
+          links++;
+        }
+      }
+    }
+    const latticeGeo = new THREE.BufferGeometry();
+    latticeGeo.setAttribute('position', new THREE.Float32BufferAttribute(latticeVerts, 3));
+    const latticeMat = new THREE.LineBasicMaterial({
+      color: 0xe2e8f0,
+      transparent: true,
+      opacity: 0.42,
+      clippingPlanes: [this.wireClipPlane]
+    });
+    this.wireframeGroup.add(new THREE.LineSegments(latticeGeo, latticeMat));
   }
 
-  _buildAmbientParticles() {
-    const count = 210;
+  _buildScanBeam() {
+    const beamGeo = new THREE.PlaneGeometry(0.18, 12);
+    this.scanBeamMat = new THREE.MeshBasicMaterial({
+      color: 0xf27b35,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    this.scanBeam = new THREE.Mesh(beamGeo, this.scanBeamMat);
+    this.scanBeam.position.set(this.scanX, 0, 1.5);
+    this.scene.add(this.scanBeam);
+  }
+
+  _buildAmbientParticlesAndConstellation() {
+    const count = 160;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const palette = [
@@ -478,9 +581,9 @@ export class LivingBranchScene {
     ];
 
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 18;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 10;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 9;
+      positions[i * 3] = (Math.random() - 0.5) * 17;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 9.5;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 8;
 
       const c = palette[i % palette.length];
       colors[i * 3] = c.r;
@@ -493,30 +596,41 @@ export class LivingBranchScene {
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 
     const mat = new THREE.PointsMaterial({
-      size: 0.085,
+      size: 0.09,
       vertexColors: true,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.76,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
 
     this.particles = new THREE.Points(geo, mat);
     this.scene.add(this.particles);
+
+    // Constellation lines for Branch 4 (Hệ thống, Tình huống & 4.0)
+    const maxSegments = 280;
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(maxSegments * 6), 3));
+    lineGeo.setDrawRange(0, 0);
+    this.constellationMat = new THREE.LineBasicMaterial({
+      color: 0xe2e8f0,
+      transparent: true,
+      opacity: 0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    this.constellationLines = new THREE.LineSegments(lineGeo, this.constellationMat);
+    this.scene.add(this.constellationLines);
   }
 
   _buildForegroundOverlapBlossoms() {
-    // 3D world-space foreground clusters positioned closer to camera (z = 2.6..3.7)
-    // specifically placed near card lower corners so red-orange blossoms overlap card edges!
     this.fgBlossoms = [
-      // Hero + Overview lower-right / lower-left edge clusters
-      { pos: new THREE.Vector3(1.5, -2.1, 3.0), size: 155, rot: -0.25, phase: 0.3, mode: 'both' },
-      { pos: new THREE.Vector3(4.5, -2.05, 3.1), size: 145, rot: 0.4, phase: 1.4, mode: 'both' },
-      { pos: new THREE.Vector3(2.45, 0.72, 3.2), size: 130, rot: -0.5, phase: 2.1, mode: 'both' },
-      // Overview-only lower corners of left/center cards
-      { pos: new THREE.Vector3(-4.95, -2.35, 3.0), size: 150, rot: 0.35, phase: 0.9, mode: 'overview' },
-      { pos: new THREE.Vector3(-0.7, -2.55, 3.1), size: 155, rot: -0.35, phase: 2.8, mode: 'overview' },
-      { pos: new THREE.Vector3(5.35, 2.3, 2.9), size: 138, rot: 0.2, phase: 1.7, mode: 'both' }
+      { pos: new THREE.Vector3(1.5, -2.1, 3.0), size: 155, rot: -0.25, phase: 0.3, mode: 'both', branchIndex: 0 },
+      { pos: new THREE.Vector3(4.5, -2.05, 3.1), size: 145, rot: 0.4, phase: 1.4, mode: 'both', branchIndex: 1 },
+      { pos: new THREE.Vector3(2.45, 0.72, 3.2), size: 130, rot: -0.5, phase: 2.1, mode: 'both', branchIndex: 1 },
+      { pos: new THREE.Vector3(-4.95, -2.35, 3.0), size: 150, rot: 0.35, phase: 0.9, mode: 'overview', branchIndex: 0 },
+      { pos: new THREE.Vector3(-0.7, -2.55, 3.1), size: 155, rot: -0.35, phase: 2.8, mode: 'overview', branchIndex: 2 },
+      { pos: new THREE.Vector3(5.35, 2.3, 2.9), size: 138, rot: 0.2, phase: 1.7, mode: 'both', branchIndex: 4 }
     ];
   }
 
@@ -529,7 +643,10 @@ export class LivingBranchScene {
       btn.dataset.branchIndex = String(idx);
       btn.innerHTML = `
         <div class="sylva-card-head">
-          <span class="sylva-card-num">NHÁNH ${branch.num}</span>
+          <span class="sylva-card-num" style="display:inline-flex; align-items:center; gap:8px;">
+            <span class="sylva-card-visited-dot" title="Đã hoàn thành nhánh"></span>
+            <span>NHÁNH ${branch.num}</span>
+          </span>
           <span class="sylva-card-arrow" aria-hidden="true">
             <i data-lucide="arrow-right" class="icon-sm"></i>
           </span>
@@ -568,11 +685,114 @@ export class LivingBranchScene {
     });
   }
 
+  /**
+   * Module A Feature 2: Update visitedBranches & refresh blossom intensity + card badges
+   */
+  setVisitedBranches(visitedSet) {
+    this.visitedBranches = new Set(visitedSet);
+    this.cardElements.forEach((el, idx) => {
+      el.classList.toggle('is-visited', this.visitedBranches.has(idx));
+    });
+
+    // Tint unvisited clusters ~65% brightness vs visited clusters 100% vibrant bloom
+    const c = new THREE.Color();
+    for (let i = 0; i < this.blossomData.length; i++) {
+      const bd = this.blossomData[i];
+      c.setHex(bd.baseTintHex);
+      const isVisited = bd.branchIndex === -1 || this.visitedBranches.has(bd.branchIndex);
+      if (!isVisited) {
+        c.multiplyScalar(0.68);
+      }
+      this.blossomMesh.setColorAt(i, c);
+    }
+    if (this.blossomMesh.instanceColor) this.blossomMesh.instanceColor.needsUpdate = true;
+  }
+
+  /**
+   * Module A Feature 1: 1.4s sweeping scan Organic <-> Wireframe/Data
+   */
+  toggleWireframeScan(forceState) {
+    const nextMode = typeof forceState === 'boolean' ? forceState : !this.isWireframeMode;
+    this.isWireframeMode = nextMode;
+    if (this.onWireframeChange) this.onWireframeChange(this.isWireframeMode);
+
+    const targetX = this.isWireframeMode ? 10.5 : -10.5;
+    window.gsap.killTweensOf(this, 'scanX');
+    window.gsap.killTweensOf(this.scanBeamMat, 'opacity');
+
+    window.gsap.fromTo(this.scanBeamMat, { opacity: 0 }, { opacity: 0.85, duration: 0.25 });
+    window.gsap.to(this, {
+      scanX: targetX,
+      duration: 1.4,
+      ease: 'power2.inOut',
+      onUpdate: () => {
+        this.organicClipPlane.constant = -this.scanX;
+        this.wireClipPlane.constant = this.scanX;
+        this.scanBeam.position.x = this.scanX;
+      },
+      onComplete: () => {
+        window.gsap.to(this.scanBeamMat, { opacity: 0, duration: 0.25 });
+      }
+    });
+  }
+
+  /**
+   * Module A Feature 3: Smooth Chapter Lighting + Constellation Mode
+   */
+  _applyChapterLighting(branchIndex) {
+    if (this.activeLightingBranch === branchIndex) return;
+    this.activeLightingBranch = branchIndex;
+
+    // Presets per chapter
+    let glowHex = 0xe04f26;
+    let glowIntensity = 2.2;
+    let rimHex = 0xffb380;
+    let rimIntensity = 2.25;
+    let constellationOpacity = 0;
+
+    if (branchIndex === 0) {
+      // Branch 1: Warm amber
+      glowHex = 0xd97706;
+      glowIntensity = 2.9;
+      rimHex = 0xfbbf24;
+      rimIntensity = 2.4;
+    } else if (branchIndex === 1 || branchIndex === 2) {
+      // Branch 2 & 3: Crisp orange-silver
+      glowHex = 0xf27b35;
+      glowIntensity = 2.8;
+      rimHex = 0xe2e8f0;
+      rimIntensity = 2.6;
+    } else if (branchIndex === 3) {
+      // Branch 4: Constellation network + cool-orange glow
+      glowHex = 0xf27b35;
+      glowIntensity = 2.7;
+      rimHex = 0xcbd5e1;
+      rimIntensity = 2.5;
+      constellationOpacity = 0.58;
+    } else if (branchIndex === 4) {
+      // Branch 5: Harmonious full-tree glow across all 5 branches
+      glowHex = 0xff8c42;
+      glowIntensity = 3.4;
+      rimHex = 0xffe4c4;
+      rimIntensity = 2.9;
+      constellationOpacity = 0.22;
+    }
+
+    const gCol = new THREE.Color(glowHex);
+    const rCol = new THREE.Color(rimHex);
+    window.gsap.to(this.chapterGlowLight.color, { r: gCol.r, g: gCol.g, b: gCol.b, duration: 0.65 });
+    window.gsap.to(this.chapterGlowLight, { intensity: glowIntensity, duration: 0.65 });
+    window.gsap.to(this.warmRimLight.color, { r: rCol.r, g: rCol.g, b: rCol.b, duration: 0.65 });
+    window.gsap.to(this.warmRimLight, { intensity: rimIntensity, duration: 0.65 });
+    window.gsap.to(this.constellationState, { opacity: constellationOpacity, duration: 0.65 });
+  }
+
   setHoveredBranch(index) {
     this.hoveredBranch = index;
     this.cardElements.forEach((el, idx) => {
       el.classList.toggle('is-hovered', idx === index);
     });
+    this._applyChapterLighting(index);
   }
 
   setOverviewMode(enabled) {
@@ -613,6 +833,8 @@ export class LivingBranchScene {
   flyIntoBranch(branchIndex) {
     if (this.isAnimatingCamera) return;
     this.isAnimatingCamera = true;
+    this._applyChapterLighting(branchIndex);
+
     const worldTip = new THREE.Vector3();
     this.branchAnchors[branchIndex].getWorldPosition(worldTip);
     const camDest = worldTip.clone().add(new THREE.Vector3(0, 0.1, 2.4));
@@ -643,6 +865,7 @@ export class LivingBranchScene {
   flyBackToTree() {
     this.isPaused = false;
     this.isAnimatingCamera = true;
+    this._applyChapterLighting(-1);
     window.gsap.to(this.cardsContainer, { opacity: 1, duration: 0.45, delay: 0.35 });
     window.gsap.to(this.fgCanvas, { opacity: 1, duration: 0.45, delay: 0.35 });
     window.gsap.to(this.camera.position, {
@@ -693,9 +916,9 @@ export class LivingBranchScene {
     const heroEl = document.getElementById('hero-overlay');
     const heroRect = !this.overviewMode && heroEl ? heroEl.getBoundingClientRect() : null;
     const minLeftX = heroRect && heroRect.width > 0 ? heroRect.right + 28 : 24;
+    const minTopY = !this.overviewMode ? 138 : 90;
 
     const activeRects = [];
-    const minTopY = !this.overviewMode ? 138 : 90;
 
     this.branchAnchors.forEach((anchor, idx) => {
       const el = this.cardElements[idx];
@@ -716,7 +939,6 @@ export class LivingBranchScene {
       activeRects.push({ idx, sx, sy, halfW, halfH });
     });
 
-    // Multi-pass 2D separation so cards NEVER overlap each other at 1280x720 or 1920x1080
     for (let iter = 0; iter < 12; iter++) {
       for (let i = 0; i < activeRects.length; i++) {
         for (let j = i + 1; j < activeRects.length; j++) {
@@ -762,6 +984,9 @@ export class LivingBranchScene {
 
     this.fgBlossoms.forEach((b) => {
       if (b.mode === 'overview' && !this.overviewMode) return;
+      // Sync with Organic <-> Wireframe scanX plane
+      if (b.pos.x < this.scanX) return;
+
       const proj = b.pos.clone();
       proj.x += Math.sin(t * 1.1 + b.phase) * 0.08;
       proj.y += Math.cos(t * 0.9 + b.phase) * 0.06;
@@ -770,15 +995,48 @@ export class LivingBranchScene {
 
       const sx = (proj.x * 0.5 + 0.5) * w;
       const sy = (-proj.y * 0.5 + 0.5) * h;
-      const drawSize = b.size * (9.5 / Math.max(4, dist));
+      const isVisited = this.visitedBranches.has(b.branchIndex);
+      const bloomScale = isVisited ? 1.06 : 0.85;
+      const drawSize = b.size * bloomScale * (9.5 / Math.max(4, dist));
 
       ctx.save();
       ctx.translate(sx, sy);
       ctx.rotate(b.rot + Math.sin(t * 1.2 + b.phase) * 0.08);
-      ctx.globalAlpha = 0.94;
+      ctx.globalAlpha = isVisited ? 0.96 : 0.78;
       ctx.drawImage(this.blossomSprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
       ctx.restore();
     });
+  }
+
+  _updateConstellationNetwork(pPos) {
+    this.constellationMat.opacity = this.constellationState.opacity;
+    if (this.constellationState.opacity <= 0.01) {
+      this.constellationLines.geometry.setDrawRange(0, 0);
+      return;
+    }
+
+    const lineAttr = this.constellationLines.geometry.attributes.position;
+    let segIdx = 0;
+    const maxSeg = 280;
+    const n = Math.min(75, pPos.count);
+
+    for (let i = 0; i < n && segIdx < maxSeg; i++) {
+      const ax = pPos.getX(i);
+      const ay = pPos.getY(i);
+      const az = pPos.getZ(i);
+      for (let j = i + 1; j < n && segIdx < maxSeg; j++) {
+        const dx = ax - pPos.getX(j);
+        const dy = ay - pPos.getY(j);
+        const dz = az - pPos.getZ(j);
+        if (dx * dx + dy * dy + dz * dz < 6.5) {
+          lineAttr.setXYZ(segIdx * 2, ax, ay, az);
+          lineAttr.setXYZ(segIdx * 2 + 1, pPos.getX(j), pPos.getY(j), pPos.getZ(j));
+          segIdx++;
+        }
+      }
+    }
+    lineAttr.needsUpdate = true;
+    this.constellationLines.geometry.setDrawRange(0, segIdx * 2);
   }
 
   _animate = () => {
@@ -786,12 +1044,16 @@ export class LivingBranchScene {
     if (this.isPaused) return;
 
     const t = this.clock.getElapsedTime();
+    const isAllGlow = this.hoveredBranch === 4;
 
-    // Wind-sway animation on InstancedMesh blossom clusters
+    // Wind-sway + visited bloom scaling on InstancedMesh blossom clusters
     const dummy = new THREE.Object3D();
     for (let i = 0; i < this.blossomData.length; i++) {
       const bd = this.blossomData[i];
-      const hoverBoost = bd.branchIndex === this.hoveredBranch ? 1.24 : 1.0;
+      const isVisited = bd.branchIndex === -1 || this.visitedBranches.has(bd.branchIndex);
+      const bloomFactor = isVisited ? 1.08 : 0.78;
+      const hoverBoost = isAllGlow || bd.branchIndex === this.hoveredBranch ? 1.24 : 1.0;
+
       dummy.position.set(
         bd.basePos.x + Math.sin(t * 1.3 + bd.phase) * 0.045,
         bd.basePos.y + Math.cos(t * 1.0 + bd.phase) * 0.04,
@@ -802,31 +1064,33 @@ export class LivingBranchScene {
         bd.rot.y + Math.cos(t * 0.8 + bd.phase) * 0.1,
         bd.rot.z
       );
-      dummy.scale.setScalar(bd.scale * hoverBoost);
+      dummy.scale.setScalar(bd.scale * bloomFactor * hoverBoost);
       dummy.updateMatrix();
       this.blossomMesh.setMatrixAt(i, dummy.matrix);
     }
     this.blossomMesh.instanceMatrix.needsUpdate = true;
 
-    // Drifting ambient red-orange & grey particles
+    // Drifting ambient particles + optional Branch 4 constellation lines
     const pPos = this.particles.geometry.attributes.position;
     for (let i = 0; i < pPos.count; i++) {
       let y = pPos.getY(i) + 0.004;
       let x = pPos.getX(i) + 0.002 + Math.sin(t * 0.4 + i) * 0.0012;
-      if (y > 5.4) y = -5.2;
-      if (x > 9.2) x = -9.0;
+      if (y > 5.0) y = -4.8;
+      if (x > 8.6) x = -8.5;
       pPos.setY(i, y);
       pPos.setX(i, x);
     }
     pPos.needsUpdate = true;
+    this._updateConstellationNetwork(pPos);
 
-    // Warm branch glow on hover
+    // Branch emissive glow: visited branches keep warm glow; Branch 5 illuminates all 5 harmoniously
     this.branchMaterials.forEach((mat, idx) => {
-      const targetEmissive = idx === this.hoveredBranch ? 0.55 : 0.04;
+      let targetEmissive = this.visitedBranches.has(idx) ? 0.22 : 0.04;
+      if (isAllGlow) targetEmissive = 0.46;
+      else if (idx === this.hoveredBranch) targetEmissive = 0.56;
       mat.emissiveIntensity += (targetEmissive - mat.emissiveIntensity) * 0.12;
     });
 
-    // Smooth parallax camera easing
     if (!this.isAnimatingCamera) {
       let hoverTiltX = 0;
       let hoverTiltY = 0;

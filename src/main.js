@@ -13,14 +13,40 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnHeroPlay = document.getElementById('btn-hero-play');
   const pillHome = document.getElementById('pill-home');
   const pillOverview = document.getElementById('pill-overview');
+  const pillWireframe = document.getElementById('pill-wireframe');
   const branchPills = document.querySelectorAll('.branch-pill-tab');
 
+  const STORAGE_KEY = 'quan_tri_visited_branches';
+  const loadVisited = () => {
+    try {
+      const raw = sessionStorage.getItem(STORAGE_KEY);
+      return raw ? new Set(JSON.parse(raw)) : new Set();
+    } catch {
+      return new Set();
+    }
+  };
+  const visitedBranches = loadVisited();
+
   let branchScene;
+
+  const markBranchVisited = (branchId) => {
+    if (!visitedBranches.has(branchId)) {
+      visitedBranches.add(branchId);
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify([...visitedBranches]));
+      } catch {
+        /* ignore storage errors */
+      }
+      branchScene?.setVisitedBranches(visitedBranches);
+    }
+  };
 
   const slideManager = new SlideManager({
     slides: SLIDES,
     branches: BRANCHES,
+    onVisitBranch: markBranchVisited,
     onBackToTree: () => {
+      branchScene.setVisitedBranches(visitedBranches);
       branchScene.flyBackToTree();
     }
   });
@@ -31,14 +57,31 @@ document.addEventListener('DOMContentLoaded', () => {
     cardsContainer: document.getElementById('branch-cards-layer'),
     branches: BRANCHES,
     onSelectBranch: (branchIndex) => {
+      markBranchVisited(branchIndex);
       slideManager.openAtBranch(branchIndex);
+    },
+    onWireframeChange: (active) => {
+      pillWireframe?.classList.toggle('is-wireframe', active);
     }
   });
+
+  branchScene.setVisitedBranches(visitedBranches);
 
   // Render Lucide arrow icons inside newly created Sylva cards
   if (window.lucide) {
     window.lucide.createIcons();
   }
+
+  pillWireframe?.addEventListener('click', () => {
+    branchScene.toggleWireframeScan();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (slideManager.isOpen) return;
+    if (e.key === 'w' || e.key === 'W') {
+      branchScene.toggleWireframeScan();
+    }
+  });
 
   const setHubState = (overviewOpen) => {
     heroOverlay.classList.toggle('is-collapsed', overviewOpen);

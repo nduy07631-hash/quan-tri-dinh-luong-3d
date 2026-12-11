@@ -6,10 +6,11 @@ import { renderSlideContent } from './SlideRenderers.js';
  * fullscreen toggle, keyboard shortcuts, and modals.
  */
 export class SlideManager {
-  constructor({ slides, branches, onBackToTree }) {
+  constructor({ slides, branches, onBackToTree, onVisitBranch }) {
     this.slides = slides;
     this.branches = branches;
     this.onBackToTree = onBackToTree;
+    this.onVisitBranch = onVisitBranch;
 
     this.stageEl = document.getElementById('slide-stage');
     this.viewportEl = document.getElementById('slide-viewport');
@@ -164,6 +165,7 @@ export class SlideManager {
     this.currentIndex = clamped;
     const slide = this.slides[clamped];
     const branch = this.branches[slide.branchId];
+    if (this.onVisitBranch) this.onVisitBranch(slide.branchId);
 
     this.stageEl.classList.toggle('theme-dark', slide.theme === 'dark');
     this.stageEl.classList.toggle('theme-light', slide.theme === 'light');
