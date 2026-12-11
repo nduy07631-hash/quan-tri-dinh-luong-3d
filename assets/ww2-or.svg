@@ -1,61 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0B1D1B"/>
-      <stop offset="100%" stop-color="#14332F"/>
+      <stop offset="0%" stop-color="#161B20"/>
+      <stop offset="100%" stop-color="#252D36"/>
     </linearGradient>
     <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.35"/>
-      <stop offset="70%" stop-color="#2DD4BF" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#E04F26" stop-opacity="0.34"/>
+      <stop offset="70%" stop-color="#E04F26" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#E04F26" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#D9A441" stop-opacity="0.2"/>
-      <stop offset="50%" stop-color="#D9A441" stop-opacity="1"/>
-      <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0.9"/>
+    <linearGradient id="routeGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F27B35"/>
+      <stop offset="100%" stop-color="#F5F6F7"/>
     </linearGradient>
   </defs>
   <rect width="900" height="600" fill="url(#bg)"/>
-  <!-- Grid -->
-  <g stroke="#2DD4BF" stroke-opacity="0.12" stroke-width="1">
+  <g stroke="#CBD2D9" stroke-opacity="0.1" stroke-width="1">
     <path d="M0 100 H900 M0 200 H900 M0 300 H900 M0 400 H900 M0 500 H900"/>
     <path d="M150 0 V600 M300 0 V600 M450 0 V600 M600 0 V600 M750 0 V600"/>
   </g>
-  <!-- Atlantic Map Coastline Silhouettes -->
-  <path d="M0,120 Q110,140 140,220 Q170,310 110,410 Q80,470 130,600 L0,600 Z" fill="#1B433E" stroke="#2DD4BF" stroke-opacity="0.4" stroke-width="2"/>
-  <path d="M900,80 Q790,130 770,210 Q745,290 810,360 Q850,430 790,560 L900,600 Z" fill="#1B433E" stroke="#2DD4BF" stroke-opacity="0.4" stroke-width="2"/>
-  <!-- Radar Center -->
+  <path d="M0,120 Q110,140 140,220 Q170,310 110,410 Q80,470 130,600 L0,600 Z" fill="#232A32" stroke="#E04F26" stroke-opacity="0.45" stroke-width="2"/>
+  <path d="M900,80 Q790,130 770,210 Q745,290 810,360 Q850,430 790,560 L900,600 Z" fill="#232A32" stroke="#E04F26" stroke-opacity="0.45" stroke-width="2"/>
   <circle cx="450" cy="300" r="220" fill="url(#radarGlow)"/>
-  <circle cx="450" cy="300" r="200" fill="none" stroke="#2DD4BF" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="8 8"/>
-  <circle cx="450" cy="300" r="135" fill="none" stroke="#2DD4BF" stroke-opacity="0.45" stroke-width="1.5"/>
-  <circle cx="450" cy="300" r="70" fill="none" stroke="#D9A441" stroke-opacity="0.6" stroke-width="1.5"/>
-  <!-- Sweep Sector -->
-  <path d="M450,300 L590,155 A200,200 0 0,1 645,340 Z" fill="#2DD4BF" fill-opacity="0.12"/>
-  <line x1="450" y1="300" x2="590" y2="155" stroke="#2DD4BF" stroke-width="2.5"/>
-  <!-- Optimal Convoy Route -->
-  <path d="M135,380 C250,350 320,210 450,245 C570,275 660,190 785,220" fill="none" stroke="url(#goldLine)" stroke-width="4.5" stroke-linecap="round"/>
-  <path d="M135,380 C280,440 500,450 785,220" fill="none" stroke="#F8F6F0" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="6 8"/>
-  <!-- Waypoints -->
-  <circle cx="135" cy="380" r="10" fill="#D9A441" stroke="#0B1D1B" stroke-width="3"/>
-  <circle cx="330" cy="242" r="8" fill="#2DD4BF" stroke="#0B1D1B" stroke-width="3"/>
-  <circle cx="450" cy="245" r="10" fill="#D9A441" stroke="#0B1D1B" stroke-width="3"/>
-  <circle cx="620" cy="238" r="8" fill="#2DD4BF" stroke="#0B1D1B" stroke-width="3"/>
-  <circle cx="785" cy="220" r="10" fill="#2DD4BF" stroke="#0B1D1B" stroke-width="3"/>
-  <!-- Submarine / Hazard Markers -->
-  <g transform="translate(390,395)">
-    <polygon points="0,-16 15,12 -15,12" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
-    <circle cx="0" cy="3" r="3" fill="#F59E0B"/>
-  </g>
-  <g transform="translate(555,360)">
-    <polygon points="0,-16 15,12 -15,12" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
-    <circle cx="0" cy="3" r="3" fill="#F59E0B"/>
-  </g>
-  <!-- Mathematical Annotations -->
-  <rect x="42" y="34" width="330" height="72" rx="12" fill="#0B1D1B" fill-opacity="0.82" stroke="#D9A441" stroke-opacity="0.6" stroke-width="1.5"/>
-  <text x="64" y="64" fill="#D9A441" font-family="monospace" font-size="20" font-weight="bold">OPERATIONS RESEARCH · 1940s</text>
-  <text x="64" y="92" fill="#F8F6F0" font-family="sans-serif" font-size="18">Tối ưu vận tải biển &amp; tuần tra tàu ngầm</text>
-
-  <rect x="520" y="484" width="340" height="80" rx="12" fill="#0B1D1B" fill-opacity="0.82" stroke="#2DD4BF" stroke-opacity="0.6" stroke-width="1.5"/>
-  <text x="544" y="516" fill="#2DD4BF" font-family="monospace" font-size="20" font-weight="bold">min Z = Σ cᵢⱼ · xᵢⱼ</text>
-  <text x="544" y="546" fill="#F8F6F0" font-family="sans-serif" font-size="18">Mô hình hóa tuyến hậu cần Anh – Mỹ</text>
+  <circle cx="450" cy="300" r="200" fill="none" stroke="#CBD2D9" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="8 8"/>
+  <circle cx="450" cy="300" r="135" fill="none" stroke="#E04F26" stroke-opacity="0.5" stroke-width="1.5"/>
+  <circle cx="450" cy="300" r="70" fill="none" stroke="#F27B35" stroke-opacity="0.7" stroke-width="1.5"/>
+  <path d="M450,300 L590,155 A200,200 0 0,1 645,340 Z" fill="#E04F26" fill-opacity="0.14"/>
+  <line x1="450" y1="300" x2="590" y2="155" stroke="#F27B35" stroke-width="2.5"/>
+  <path d="M135,380 C250,350 320,210 450,245 C570,275 660,190 785,220" fill="none" stroke="url(#routeGrad)" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="135" cy="380" r="10" fill="#E04F26" stroke="#181D22" stroke-width="3"/>
+  <circle cx="330" cy="242" r="8" fill="#F27B35" stroke="#181D22" stroke-width="3"/>
+  <circle cx="450" cy="245" r="10" fill="#F5F6F7" stroke="#181D22" stroke-width="3"/>
+  <circle cx="620" cy="238" r="8" fill="#F27B35" stroke="#181D22" stroke-width="3"/>
+  <circle cx="785" cy="220" r="10" fill="#F5F6F7" stroke="#181D22" stroke-width="3"/>
+  <rect x="42" y="34" width="350" height="72" rx="12" fill="#161B20" fill-opacity="0.88" stroke="#E04F26" stroke-width="1.5"/>
+  <text x="64" y="64" fill="#F27B35" font-family="monospace" font-size="20" font-weight="bold">OPERATIONS RESEARCH · 1940s</text>
+  <text x="64" y="92" fill="#F5F6F7" font-family="sans-serif" font-size="18">Tối ưu hậu cần quân sự &amp; tàu ngầm</text>
+  <rect x="508" y="484" width="352" height="80" rx="12" fill="#161B20" fill-opacity="0.88" stroke="#CBD2D9" stroke-opacity="0.5" stroke-width="1.5"/>
+  <text x="532" y="516" fill="#F5F6F7" font-family="monospace" font-size="20" font-weight="bold">min Z = Σ cᵢⱼ · xᵢⱼ</text>
+  <text x="532" y="546" fill="#CBD2D9" font-family="sans-serif" font-size="18">Chuyển giao sang DuPont &amp; GE</text>
 </svg>

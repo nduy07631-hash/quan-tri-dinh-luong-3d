@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340">
+  <defs>
+    <linearGradient id="g4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#171C21"/>
+      <stop offset="100%" stop-color="#272F38"/>
+    </linearGradient>
+    <radialGradient id="glow4" cx="50%" cy="50%" r="42%">
+      <stop offset="0%" stop-color="#E04F26" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#E04F26" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="340" rx="18" fill="url(#g4)"/>
+  <circle cx="320" cy="170" r="165" fill="url(#glow4)"/>
+  <circle cx="320" cy="170" r="125" fill="none" stroke="#F27B35" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="8 8"/>
+  <!-- Network Nodes -->
+  <g stroke="#CBD2D9" stroke-opacity="0.5" stroke-width="2.5">
+    <line x1="145" y1="105" x2="320" y2="170"/>
+    <line x1="145" y1="235" x2="320" y2="170"/>
+    <line x1="495" y1="105" x2="320" y2="170"/>
+    <line x1="495" y1="235" x2="320" y2="170"/>
+    <line x1="320" y1="55" x2="320" y2="170"/>
+  </g>
+  <circle cx="320" cy="170" r="32" fill="#E04F26" stroke="#F5F6F7" stroke-width="4"/>
+  <circle cx="145" cy="105" r="18" fill="#232A32" stroke="#F27B35" stroke-width="3.5"/>
+  <circle cx="145" cy="235" r="18" fill="#232A32" stroke="#F27B35" stroke-width="3.5"/>
+  <circle cx="495" cy="105" r="18" fill="#232A32" stroke="#F5F6F7" stroke-width="3.5"/>
+  <circle cx="495" cy="235" r="18" fill="#232A32" stroke="#F27B35" stroke-width="3.5"/>
+  <circle cx="320" cy="55" r="15" fill="#F27B35"/>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#181D22"/>
+      <stop offset="100%" stop-color="#29323B"/>
+    </linearGradient>
+    <linearGradient id="accent1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E04F26"/>
+      <stop offset="100%" stop-color="#F27B35"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="340" rx="18" fill="url(#g1)"/>
+  <circle cx="520" cy="70" r="110" fill="#E04F26" fill-opacity="0.14"/>
+  <!-- Pyramid Silhouette -->
+  <polygon points="75,260 175,115 275,260" fill="#232A32" stroke="#E04F26" stroke-width="3"/>
+  <line x1="175" y1="115" x2="175" y2="260" stroke="#F27B35" stroke-opacity="0.5" stroke-width="2"/>
+  <!-- Industrial Gear -->
+  <circle cx="345" cy="185" r="46" fill="none" stroke="#CBD2D9" stroke-opacity="0.55" stroke-width="4" stroke-dasharray="14 8"/>
+  <circle cx="345" cy="185" r="20" fill="#E04F26" fill-opacity="0.85"/>
+  <!-- WWII Tactical Arc -->
+  <path d="M400,240 C445,140 520,120 575,180" fill="none" stroke="url(#accent1)" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="450" cy="175" r="7" fill="#F27B35"/>
+  <circle cx="515" cy="145" r="9" fill="#F5F6F7"/>
+  <circle cx="575" cy="180" r="8" fill="#E04F26"/>
+  <!-- Timeline Base -->
+  <line x1="60" y1="286" x2="580" y2="286" stroke="#F5F6F7" stroke-opacity="0.3" stroke-width="2"/>
+  <circle cx="110" cy="286" r="6" fill="#E04F26"/>
+  <circle cx="230" cy="286" r="6" fill="#F27B35"/>
+  <circle cx="350" cy="286" r="6" fill="#F5F6F7"/>
+  <circle cx="470" cy="286" r="6" fill="#F27B35"/>
+  <circle cx="560" cy="286" r="8" fill="#E04F26"/>
+</svg>

@@ -1,5 +1,5 @@
 import { BRANCHES, SLIDES } from './data/slidesData.js';
-import { KnowledgeTreeScene } from './scene/KnowledgeTreeScene.js';
+import { LivingBranchScene } from './scene/LivingBranchScene.js';
 import { SlideManager } from './slides/SlideManager.js';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -7,55 +7,68 @@ document.addEventListener('DOMContentLoaded', () => {
     window.lucide.createIcons();
   }
 
-  const introOverlay = document.getElementById('intro-overlay');
-  const btnExplore = document.getElementById('btn-explore-tree');
-  const btnToggleIntro = document.getElementById('btn-toggle-intro');
-  const btnStartLinear = document.getElementById('btn-start-linear');
+  const heroOverlay = document.getElementById('hero-overlay');
+  const microStats = document.querySelector('.hero-micro-stats');
+  const btnExplore = document.getElementById('btn-explore-branches');
+  const btnHeroPlay = document.getElementById('btn-hero-play');
+  const pillHome = document.getElementById('pill-home');
+  const pillOverview = document.getElementById('pill-overview');
+  const branchPills = document.querySelectorAll('.branch-pill-tab');
 
-  let treeScene;
+  let branchScene;
 
   const slideManager = new SlideManager({
     slides: SLIDES,
     branches: BRANCHES,
     onBackToTree: () => {
-      treeScene.flyBackToTree();
+      branchScene.flyBackToTree();
     }
   });
 
-  treeScene = new KnowledgeTreeScene({
+  branchScene = new LivingBranchScene({
     canvas: document.getElementById('tree-canvas'),
-    nodesContainer: document.getElementById('branch-nodes-layer'),
+    fgCanvas: document.getElementById('foreground-canvas'),
+    cardsContainer: document.getElementById('branch-cards-layer'),
     branches: BRANCHES,
     onSelectBranch: (branchIndex) => {
       slideManager.openAtBranch(branchIndex);
     }
   });
 
-  let introCollapsed = false;
-  const setIntroState = (collapsed) => {
-    introCollapsed = collapsed;
-    introOverlay.classList.toggle('is-collapsed', collapsed);
-    treeScene.setIntroCollapsed(collapsed);
+  // Render Lucide arrow icons inside newly created Sylva cards
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
+
+  const setHubState = (overviewOpen) => {
+    heroOverlay.classList.toggle('is-collapsed', overviewOpen);
+    microStats.classList.toggle('is-dimmed', overviewOpen);
+    branchScene.setOverviewMode(overviewOpen);
+
+    if (overviewOpen) {
+      const cards = document.querySelectorAll('.sylva-card');
+      if (window.gsap) {
+        window.gsap.fromTo(
+          cards,
+          { scale: 0.92 },
+          { scale: 1, duration: 0.45, stagger: 0.06, ease: 'power3.out' }
+        );
+      }
+    }
   };
 
-  btnExplore.addEventListener('click', () => {
-    setIntroState(true);
-    // Briefly pulse branch nodes 01 -> 05 to draw presenter attention
-    const nodes = document.querySelectorAll('.branch-node');
-    if (window.gsap) {
-      window.gsap.fromTo(
-        nodes,
-        { scale: 0.94 },
-        { scale: 1.05, duration: 0.35, stagger: 0.08, yoyo: true, repeat: 1, ease: 'power2.out' }
-      );
-    }
+  btnExplore.addEventListener('click', () => setHubState(true));
+  pillHome.addEventListener('click', () => setHubState(false));
+  pillOverview.addEventListener('click', () => setHubState(true));
+
+  btnHeroPlay.addEventListener('click', () => {
+    branchScene.flyIntoBranch(0);
   });
 
-  btnToggleIntro.addEventListener('click', () => {
-    setIntroState(!introCollapsed);
-  });
-
-  btnStartLinear.addEventListener('click', () => {
-    treeScene.flyIntoBranch(0);
+  branchPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const idx = Number(pill.dataset.branch);
+      branchScene.flyIntoBranch(idx);
+    });
   });
 });

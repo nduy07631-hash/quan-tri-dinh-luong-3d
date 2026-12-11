@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340">
+  <defs>
+    <linearGradient id="g5" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#181D22"/>
+      <stop offset="100%" stop-color="#2B2424"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="340" rx="18" fill="url(#g5)"/>
+  <!-- Overlapping Integration Rings: Data + Human + Flexibility -->
+  <circle cx="250" cy="165" r="88" fill="#E04F26" fill-opacity="0.22" stroke="#E04F26" stroke-width="3.5"/>
+  <circle cx="390" cy="165" r="88" fill="#F5F6F7" fill-opacity="0.1" stroke="#F5F6F7" stroke-width="3.5"/>
+  <circle cx="320" cy="215" r="72" fill="#F27B35" fill-opacity="0.18" stroke="#F27B35" stroke-width="3"/>
+  <circle cx="320" cy="175" r="16" fill="#F5F6F7"/>
+</svg>

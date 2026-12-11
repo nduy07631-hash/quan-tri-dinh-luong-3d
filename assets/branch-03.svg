@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340">
+  <defs>
+    <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#181D22"/>
+      <stop offset="100%" stop-color="#252D35"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="340" rx="18" fill="url(#g3)"/>
+  <!-- Axes -->
+  <line x1="80" y1="280" x2="565" y2="280" stroke="#CBD2D9" stroke-opacity="0.45" stroke-width="2.5"/>
+  <line x1="80" y1="50" x2="80" y2="280" stroke="#CBD2D9" stroke-opacity="0.45" stroke-width="2.5"/>
+  <!-- Fixed Cost -->
+  <line x1="80" y1="205" x2="555" y2="205" stroke="#94A3B8" stroke-dasharray="8 6" stroke-width="2"/>
+  <!-- Total Cost -->
+  <line x1="80" y1="205" x2="555" y2="115" stroke="#F5F6F7" stroke-width="4"/>
+  <!-- Revenue -->
+  <line x1="80" y1="280" x2="555" y2="62" stroke="#E04F26" stroke-width="4.5"/>
+  <!-- Profit Wedge -->
+  <polygon points="318,160 555,62 555,115" fill="#E04F26" fill-opacity="0.24"/>
+  <!-- Break-even Point -->
+  <line x1="318" y1="160" x2="318" y2="280" stroke="#F27B35" stroke-dasharray="5 5" stroke-width="2"/>
+  <circle cx="318" cy="160" r="12" fill="#F27B35" stroke="#181D22" stroke-width="4"/>
+</svg>

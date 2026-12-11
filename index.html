@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trường Phái Quản Trị Định Lượng — Cây Tri Thức 3D</title>
+  <title>Lý Thuyết Quản Trị Định Lượng — Cây Tri Thức 3D</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Lexend:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./src/styles/tokens.css" />
@@ -22,79 +22,77 @@
   </script>
 </head>
 <body>
-  <!-- LAYER 1: 3D INTERACTIVE TREE HUB -->
-  <div id="tree-hub" class="tree-hub" aria-label="Cây Tri Thức 3D">
+  <!-- LAYER 1: 3D LIVING BRANCH HUB (SYLVA STYLE) -->
+  <div id="tree-hub" class="tree-hub" aria-label="Không gian Cây Tri Thức 3D">
     <canvas id="tree-canvas"></canvas>
 
-    <!-- Subtle decorative architectural corner marks (inspired by editorial slide frames) -->
-    <div class="frame-corners" aria-hidden="true">
-      <span class="corner tl"></span>
-      <span class="corner tr"></span>
-      <span class="corner bl"></span>
-      <span class="corner br"></span>
-    </div>
+    <!-- Top Centered Glassmorphic Pill Navigation Bar -->
+    <header class="sylva-topbar">
+      <nav class="sylva-pill-nav" aria-label="Điều hướng nhanh 5 nhánh">
+        <button id="pill-home" class="pill-home-btn" type="button" title="Về góc nhìn mở màn" aria-label="Trang chủ">
+          <i data-lucide="home" class="icon-sm"></i>
+        </button>
+        <button id="pill-overview" class="pill-tab is-active" type="button">TỔNG QUAN</button>
+        <button class="pill-tab branch-pill-tab" data-branch="0" type="button">01 CỘI NGUỒN</button>
+        <button class="pill-tab branch-pill-tab" data-branch="1" type="button">02 KHOA HỌC QL</button>
+        <button class="pill-tab branch-pill-tab" data-branch="2" type="button">03 VẬN HÀNH</button>
+        <button class="pill-tab branch-pill-tab" data-branch="3" type="button">04 HỆ THỐNG 4.0</button>
+        <button class="pill-tab branch-pill-tab" data-branch="4" type="button">05 TỔNG KẾT</button>
+      </nav>
 
-    <!-- Top-left chapter badge -->
-    <header class="tree-topbar">
-      <div class="chapter-pill">
-        <i data-lucide="git-branch" class="icon-md"></i>
-        <span>CHƯƠNG 2 · LỊCH SỬ LÝ THUYẾT QUẢN TRỊ</span>
-      </div>
-      <div class="tree-topbar-actions">
-        <button id="btn-toggle-intro" class="btn-glass-sm" type="button" title="Hiện / Ẩn giới thiệu">
-          <i data-lucide="sparkles" class="icon-sm"></i>
-          <span>Giới thiệu</span>
-        </button>
-        <button id="btn-start-linear" class="btn-amber-sm" type="button">
-          <span>Trình chiếu từ đầu</span>
-          <i data-lucide="play" class="icon-sm"></i>
-        </button>
+      <!-- Top-Right Micro-Stats -->
+      <div class="hero-micro-stats" aria-label="Thông số bài thuyết trình">
+        <div class="stat-item"><strong>05</strong> nhánh</div>
+        <span class="stat-sep">·</span>
+        <div class="stat-item"><strong>15</strong> slide</div>
+        <span class="stat-sep">·</span>
+        <div class="stat-item"><strong>1940s → 4.0</strong></div>
       </div>
     </header>
 
-    <!-- Intro Overlay at Root of Tree -->
-    <section id="intro-overlay" class="intro-overlay">
-      <div class="intro-badge">
-        <span class="dot-pulse"></span>
-        <span>NỀN TẢNG CỔ ĐIỂN &amp; HÀNH VI → ĐỊNH LƯỢNG</span>
-      </div>
-      <h1 class="intro-title">
-        LỊCH SỬ LÝ THUYẾT<br />
-        <span class="accent-italic">QUẢN TRỊ</span>
-      </h1>
-      <p class="intro-subtitle">Trọng tâm: Trường phái Quản trị Định lượng</p>
-      <p class="intro-lead">
-        Từ Kim tự tháp Ai Cập (3000 TCN) → Cổ điển → Hành vi → Kỷ nguyên ra quyết định bằng
-        <strong>Toán học &amp; Dữ liệu</strong>.
+    <!-- Left Hero Overlay (State 1: Hero View) -->
+    <section id="hero-overlay" class="hero-overlay">
+      <div class="hero-eyebrow">CHƯƠNG 2 · LỊCH SỬ PHÁT TRIỂN LÝ THUYẾT QUẢN TRỊ</div>
+      <h1 class="hero-title">Lý thuyết Quản trị Định lượng</h1>
+      <p class="hero-lead">
+        Từ Kim tự tháp Ai Cập, Cổ điển &amp; Hành vi đến bước ngoặt ra quyết định bằng
+        <strong>Toán học, Mô hình và Dữ liệu</strong>.
       </p>
-      <div class="intro-actions">
-        <button id="btn-explore-tree" class="btn-cta-hero" type="button">
-          <span>Khám phá Cây Tri Thức</span>
+      <div class="hero-cta-row">
+        <button id="btn-explore-branches" class="btn-liquid-metal" type="button">
+          <span>Khám phá 5 nhánh</span>
           <i data-lucide="arrow-right" class="icon-md"></i>
         </button>
       </div>
     </section>
 
-    <!-- 5 Projected 3D Glassmorphism Branch Nodes -->
-    <div id="branch-nodes-layer" class="branch-nodes-layer" aria-label="5 nhánh nội dung trọng tâm"></div>
+    <!-- 5 Floating Crisp White Editorial Cards -->
+    <div id="branch-cards-layer" class="branch-cards-layer" aria-label="5 nhánh nội dung trọng tâm"></div>
 
-    <!-- Bottom hint on 3D Hub -->
-    <footer class="tree-hint">
-      <i data-lucide="mouse-pointer-click" class="icon-sm"></i>
-      <span>Di chuột để xoay góc nhìn · Bấm vào 1 trong 5 nhánh để mở Slide chi tiết</span>
+    <!-- Foreground Blossom Overlap Layer (Synced 1:1 with WebGL camera) -->
+    <canvas id="foreground-canvas" aria-hidden="true"></canvas>
+
+    <!-- Bottom-Left Glassmorphic Play Button + Bottom Hint -->
+    <button id="btn-hero-play" class="btn-glass-play" type="button" title="Trình chiếu từ Slide 1.1" aria-label="Trình chiếu từ đầu">
+      <i data-lucide="play" class="icon-md"></i>
+    </button>
+
+    <footer id="tree-hint" class="tree-hint">
+      <span>Di chuột để cảm nhận chiều sâu 3D · Bấm vào thẻ trắng hoặc thanh Pill để mở Slide</span>
     </footer>
   </div>
 
   <!-- LAYER 2: FULLSCREEN PRESENTATION SLIDES (100vw x 100vh) -->
   <main id="slide-stage" class="slide-stage hidden" aria-hidden="true">
-    <!-- Top Control Bar -->
+    <canvas id="slide-particles-canvas" aria-hidden="true"></canvas>
+
     <nav class="slide-topbar" aria-label="Điều hướng thuyết trình">
       <div class="slide-topbar-left">
         <button id="btn-back-tree" class="btn-back-tree" type="button">
           <i data-lucide="arrow-left" class="icon-sm"></i>
           <span>Quay lại Cây 3D</span>
         </button>
-        <div id="slide-branch-badge" class="slide-branch-badge">NHÁNH 1 · CỘI NGUỒN</div>
+        <div id="slide-branch-badge" class="slide-branch-badge">NHÁNH 01 · CỘI NGUỒN</div>
       </div>
 
       <div class="slide-topbar-right">
@@ -111,18 +109,19 @@
           <span id="font-scale-label" class="font-scale-label">100%</span>
           <button id="btn-font-inc" class="btn-font" type="button" title="Tăng cỡ chữ">A+</button>
         </div>
+        <button id="btn-fullscreen" class="btn-fullscreen" type="button" title="Toàn màn hình" aria-label="Toàn màn hình">
+          <i data-lucide="maximize-2" class="icon-sm"></i>
+        </button>
         <div id="slide-counter" class="slide-counter">01 / 15</div>
       </div>
     </nav>
 
-    <!-- Active Slide Container -->
     <section id="slide-viewport" class="slide-viewport"></section>
 
-    <!-- Right-side Vertical Dot Navigation -->
     <aside id="slide-dots-rail" class="slide-dots-rail" aria-label="Danh sách 15 slide"></aside>
   </main>
 
-  <!-- UNIVERSAL MODAL / POPUP (Case Study, Deep Info, Lightbox) -->
+  <!-- UNIVERSAL MODAL / POPUP / LIGHTBOX -->
   <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div id="modal-card" class="modal-card">
       <button id="btn-close-modal" class="btn-close-modal" type="button" aria-label="Đóng hộp thoại">

@@ -1,9 +1,9 @@
 import { renderSlideContent } from './SlideRenderers.js';
 
 /**
- * SlideManager: Manages fullscreen 15-slide navigation, themes,
- * dot rail, keyboard shortcuts (ArrowLeft/ArrowRight/Escape),
- * A-/A+ projector font scaling, and universal popup modal.
+ * SlideManager: Manages fullscreen 15-slide presentation mode,
+ * ambient drifting red-orange slide particles, dot rail, A-/A+,
+ * fullscreen toggle, keyboard shortcuts, and modals.
  */
 export class SlideManager {
   constructor({ slides, branches, onBackToTree }) {
@@ -16,6 +16,7 @@ export class SlideManager {
     this.branchBadgeEl = document.getElementById('slide-branch-badge');
     this.counterEl = document.getElementById('slide-counter');
     this.dotsRailEl = document.getElementById('slide-dots-rail');
+    this.particlesCanvas = document.getElementById('slide-particles-canvas');
 
     this.modalBackdrop = document.getElementById('modal-backdrop');
     this.modalBody = document.getElementById('modal-body');
@@ -26,6 +27,48 @@ export class SlideManager {
 
     this._buildDotsRail();
     this._bindControls();
+    this._initAmbientParticles();
+  }
+
+  _initAmbientParticles() {
+    const ctx = this.particlesCanvas.getContext('2d');
+    const resize = () => {
+      this.particlesCanvas.width = window.innerWidth;
+      this.particlesCanvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const motes = Array.from({ length: 42 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: 1.5 + Math.random() * 3.2,
+      vx: 0.15 + Math.random() * 0.35,
+      vy: -0.15 - Math.random() * 0.35,
+      alpha: 0.16 + Math.random() * 0.32,
+      color: Math.random() > 0.35 ? '#E04F26' : '#F27B35'
+    }));
+
+    const loop = () => {
+      requestAnimationFrame(loop);
+      if (!this.isOpen) return;
+      const w = this.particlesCanvas.width;
+      const h = this.particlesCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      motes.forEach((m) => {
+        m.x += m.vx;
+        m.y += m.vy;
+        if (m.y < -10) m.y = h + 10;
+        if (m.x > w + 10) m.x = -10;
+        ctx.globalAlpha = m.alpha;
+        ctx.fillStyle = m.color;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    };
+    loop();
   }
 
   _buildDotsRail() {
@@ -49,6 +92,14 @@ export class SlideManager {
 
     document.getElementById('btn-font-dec').addEventListener('click', () => this._adjustFontScale(-0.08));
     document.getElementById('btn-font-inc').addEventListener('click', () => this._adjustFontScale(0.08));
+
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
 
     document.getElementById('btn-close-modal').addEventListener('click', () => this.closeModal());
     this.modalBackdrop.addEventListener('click', (e) => {
@@ -89,7 +140,7 @@ export class SlideManager {
     this.stageEl.classList.remove('hidden');
     this.stageEl.setAttribute('aria-hidden', 'false');
     this.goToSlide(slideIndex);
-    window.gsap.fromTo(this.stageEl, { opacity: 0 }, { opacity: 1, duration: 0.38, ease: 'power2.out' });
+    window.gsap.fromTo(this.stageEl, { opacity: 0 }, { opacity: 1, duration: 0.36, ease: 'power2.out' });
   }
 
   closeToTree() {
@@ -97,7 +148,7 @@ export class SlideManager {
     this.isOpen = false;
     window.gsap.to(this.stageEl, {
       opacity: 0,
-      duration: 0.3,
+      duration: 0.28,
       ease: 'power2.in',
       onComplete: () => {
         this.stageEl.classList.add('hidden');
@@ -114,7 +165,6 @@ export class SlideManager {
     const slide = this.slides[clamped];
     const branch = this.branches[slide.branchId];
 
-    // Toggle dark/light alternating theme
     this.stageEl.classList.toggle('theme-dark', slide.theme === 'dark');
     this.stageEl.classList.toggle('theme-light', slide.theme === 'light');
 
@@ -149,7 +199,7 @@ export class SlideManager {
     window.gsap.fromTo(
       document.getElementById('modal-card'),
       { opacity: 0, scale: 0.94, y: 12 },
-      { opacity: 1, scale: 1, y: 0, duration: 0.28, ease: 'power3.out' }
+      { opacity: 1, scale: 1, y: 0, duration: 0.26, ease: 'power3.out' }
     );
   }
 
